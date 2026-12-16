@@ -1,7 +1,7 @@
 # How to build a KPI dashboard from a 400 MB workbook (100k+ rows) plus a small workbook, shared with leadership as HTML
 Date: 2026-12-16
-Status: open
-Confidence: medium
+Status: decided (option C), 2026-12-16
+Confidence: medium-high
 
 ## Framing
 - Problem: Current state is a browser HTML dashboard that has never been tested on the 400 MB workbook. Target is a KPI dashboard the team can load and leadership can open. Gap: no proven method for handling a 400 MB source without crashes, data leakage, or wrong numbers.
@@ -19,6 +19,22 @@ Confidence: medium
   5. The data may include personal data. Unknown. Verify with the data owner.
   6. The team can accept a workflow change in which the big file is processed once and the team loads a small file.
   7. No external network calls are made from the HTML. Verify.
+
+## Answers to open questions (2026-12-16)
+Answered by the builder:
+1. Is a static snapshot (PDF, slides, read-only Excel) acceptable for leadership? **No.** Leadership needs an interactive HTML file.
+2. Can the builder run Python on the work laptop? **Yes.**
+3. Do the builder and leadership have Power BI licences? **No.**
+
+Effect on the options:
+- E (Power BI) is ruled out: no licences.
+- F (Excel-native) is ruled out as the main route: it only delivers a static snapshot, which leadership does not accept. It stays as a fallback only if the script route fails test H or reconciliation.
+- Assumption 3 is confirmed for Python. Assumption 4 is refined: leadership needs an interactive file, not a static one.
+- The tie between C and F is resolved in favour of C.
+
+**Decision: C.** A Python script prunes the 400 MB workbook to the needed columns and pre-aggregates it once into a small KPI file; a small interactive HTML front-end reads only that file. Run test H first (this week) as planned.
+
+Still open: whether IT formally approves running the script on company data, whether the data contains personal data, the KPI definitions and control totals, and whether leadership needs row-level drill-down (if yes, revisit D).
 
 ## Options and scores
 Diagnostic method: theory of constraints. Work piles up at one step, the parse of the 400 MB file. Expected value was used for the Power BI access question.
@@ -74,7 +90,7 @@ This week:
 1. Builder: confirm the row count, the sheet count, and the 80-column header list. Mark which columns the KPIs use. The extract keeps only those. Owner: builder.
 2. Builder: run test H on a local copy, timing the parse and recording peak memory. Owner: builder.
 3. Builder and data owner: agree KPI definitions and control totals. Confirm whether the data contains personal data. Owner: data owner, with builder.
-4. Builder: ask IT whether Python is permitted and whether Power BI licences exist. Owner: builder.
+4. Done 2026-12-16: Python runs on the work laptop; no Power BI licences. Builder still confirms with IT that running the script on this data is approved. Owner: builder.
 
 30 days (2027-01-15): the script produces a small KPI file. KPIs reconcile to control totals. The team loads the small file in under 30 seconds. Check: reconciliation sheet signed off by the data owner.
 
